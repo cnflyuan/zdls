@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能选导师系统 (2025完整版)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.0/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.0/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --accent-color: #e74c3c;
+            --light-bg: #f8f9fa;
+            --dark-text: #2c3e50;
+        }
+        
+        body {
+            background-color: var(--light-bg);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--dark-text);
+            padding-bottom: 50px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), #1a5f9e);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 25px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .system-title {
+            font-weight: 700;
+            font-size: 2rem;
+            margin: 0;
+        }
+        
+        .system-subtitle {
+            font-weight: 300;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .card {
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 25px;
+            border: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card-header {
+            background: linear-gradient(to right, #f8f9fa, #e9ecef);
+            border-bottom: 1px solid #dee2e6;
+            font-weight: 600;
+            padding: 15px 20px;
+            border-radius: 12px 12px 0 0 !important;
+        }
+        
+        .teacher-card {
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        .student-card {
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .assignment-card {
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary-color), #2980b9);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+        }
+        
+        .btn-success {
+            background: linear-gradient(to right, var(--secondary-color), #27ae60);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(to right, var(--accent-color), #c0392b);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+        }
+        
+        .btn-warning {
+            background: linear-gradient(to right, #f39c12, #e67e22);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+        }
+        
+        .btn-info {
+            background: linear-gradient(to right, #17a2b8, #138496);
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 500;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            color: white;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-teachers {
+            background: linear-gradient(135deg, var(--primary-color), #2980b9);
+        }
+        
+        .stat-students {
+            background: linear-gradient(135deg, var(--secondary-color), #27ae60);
+        }
+        
+        .stat-matches {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+        }
+        
+        .stat-pending {
+            background: linear-gradient(135deg, var(--accent-color), #c0392b);
+        }
+        
+        .list-container {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 10px;
+            background-color: white;
+        }
+        
+        .list-item {
+            padding: 12px 15px;
+            margin: 8px 0;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid #dee2e6;
+        }
+        
+        .teacher-item {
+            border-left-color: var(--primary-color);
+        }
+        
+        .student-item {
+            border-left-color: var(--secondary-color);
+        }
+        
+        .progress {
+            height: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        
+        .quota-badge {
+            font-size: 0.85em;
+            padding: 5px 10px;
+            border-radius: 20px;
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .section-title {
+            border-left: 4px solid var(--primary-color);
+            padding-left: 12px;
+            margin: 25px 0 15px;
+            color: var(--dark-text);
+        }
+        
+        .import-box {
+            background-color: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        
+        /* 学生矩阵样式 */
+        .student-matrix {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+            min-height: 200px;
+        }
+        
+        .student-card-item {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            border: 1px solid #e9ecef;
+            position: relative;
+        }
+        
+        .student-card-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .student-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.95rem;
+        }
+        
+        .student-class {
+            font-size: 0.8rem;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+        
+        .student-assignment {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+        
+        .student-actions {
+            display: flex;
+            justify-content: center;
+        }
+        
+        /* 搜索框样式 */
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 12px;
+            color: #6c757d;
+        }
+        
+        .search-input {
+            padding-left: 40px;
+            border-radius: 25px;
+        }
+        
+        /* 教师配额面板 */
+        .teacher-quota-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .teacher-quota-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        
+        .teacher-quota-item:last-child {
+            border-bottom: none;
+        }
+        
+        .teacher-name {
+            font-weight: 500;
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 150px;
+        }
+        
+        .quota-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* 班级筛选器 */
+        .class-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .class-badge {
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+        
+        /* 状态筛选器 */
+        .status-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .status-badge {
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+        }
+        
+        /* 配额统计 */
+        .quota-summary {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            border-left: 4px solid var(--primary-color);
+        }
+        
+        /* 分享面板 */
+        .share-panel {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        /* 文件类型选择 */
+        .file-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .file-type-btn {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-type-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        /* 导入按钮组 */
+        .import-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        /* 滚动条样式 */
+        .list-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .list-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .list-container::-webkit-scrollbar-thumb {
+            background: #c4c4c4;
+            border-radius: 4px;
+        }
+        
+        .list-container::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+        
+        /* 班级分隔线样式 */
+        .class-divider {
+            grid-column: 1 / -1;
+            border-top: 3px solid #3498db;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .class-divider-label {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: white;
+            padding: 0 10px;
+            color: #3498db;
+            font-weight: bold;
+        }
+        
+        /* 自动分配按钮样式 */
+        .auto-assign-btn {
+            margin-top: 10px;
+            width: 100%;
+        }
+        
+        /* 文件班级标识 */
+        .file-class-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 0.7rem;
+        }
+        
+        /* 查询功能样式 */
+        .search-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .list-search-container {
+            position: relative;
+            width: 200px;
+        }
+        
+        .list-search-input {
+            padding-left: 35px;
+            border-radius: 20px;
+        }
+        
+        .list-search-icon {
+            position: absolute;
+            left: 12px;
+            top: 10px;
+            color: #6c757d;
+        }
+        
+        .student-list-filter {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        /* 查询按钮样式 */
+        .search-btn {
+            margin-left: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .student-matrix {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+            
+            .import-actions {
+                flex-direction: column;
+            }
+            
+            .search-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .list-search-container {
+                width: 100%;
+            }
+            
+            .student-list-filter {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .search-btn {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="system-title">智能选导师系统</h1>
+                    <p class="system-subtitle">2025完整版 - 所有功能已修复并测试</p>
+                </div>
+                <div class="col-md-4 text-md-end">
+                    <div class="btn-group">
+                        <button class="btn btn-outline-light" id="save-data">
+                            <i class="fas fa-save me-1"></i> 保存数据
+                        </button>
+                        <button class="btn btn-outline-light" id="load-data">
+                            <i class="fas fa-folder-open me-1"></i> 加载数据
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- 统计信息 -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-box stat-teachers">
+                    <h3><i class="fas fa-chalkboard-teacher"></i> 教师</h3>
+                    <h4 id="teacher-count">0</h4>
+                    <p>已导入</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box stat-students">
+                    <h3><i class="fas fa-user-graduate"></i> 学生</h3>
+                    <h4 id="student-count">0</h4>
+                    <p>已导入</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box stat-matches">
+                    <h3><i class="fas fa-handshake"></i> 已匹配</h3>
+                    <h4 id="match-count">0</h4>
+                    <p>已完成</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box stat-pending">
+                    <h3><i class="fas fa-clock"></i> 等待中</h3>
+                    <h4 id="pending-count">0</h4>
+                    <p>待匹配</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- 教师管理 -->
+            <div class="col-md-4">
+                <div class="card teacher-card">
+                    <div class="card-header">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>教师管理
+                    </div>
+                    <div class="card-body">
+                        <div class="import-box">
+                            <h5><i class="fas fa-file-import me-2"></i>导入教师名单</h5>
+                            <div class="file-type-selector">
+                                <div class="file-type-btn active" data-type="txt">TXT/CSV</div>
+                                <div class="file-type-btn" data-type="excel">Excel</div>
+                            </div>
+                            <div class="mb-3">
+                                <input class="form-control" type="file" id="teacher-file" accept=".csv,.txt,.xlsx,.xls">
+                            </div>
+                            <div class="import-actions">
+                                <button class="btn btn-primary w-75" id="import-teachers">
+                                    <i class="fas fa-upload me-1"></i> 导入教师
+                                </button>
+                                <button class="btn btn-danger w-25" id="clear-teachers-btn">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="new-teacher" class="form-label">添加新教师</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="new-teacher" placeholder="输入教师姓名">
+                                <button class="btn btn-success" id="add-teacher">
+                                    <i class="fas fa-plus me-1"></i> 添加
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="search-header">
+                                <label class="form-label mb-0">教师列表</label>
+                                <div class="d-flex align-items-center">
+                                    <div class="list-search-container">
+                                        <i class="fas fa-search list-search-icon"></i>
+                                        <input type="text" class="form-control list-search-input" id="teacher-search-input" placeholder="搜索教师...">
+                                    </div>
+                                    <button class="btn btn-primary search-btn" id="teacher-search-btn">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="list-container" id="teachers-list">
+                                <div class="text-center p-3 text-muted">
+                                    <i class="fas fa-info-circle me-1"></i> 暂无教师数据
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <label class="form-label mb-0">教师配额设置</label>
+                            <div>
+                                <button class="btn btn-sm btn-outline-info" id="average-assign-quotas">
+                                    <i class="fas fa-calculator me-1"></i> 平均分配
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger" id="clear-all-quotas">
+                                    <i class="fas fa-trash me-1"></i> 清空配额
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="list-container" id="teacher-quotas">
+                            <div class="text-center p-3 text-muted">
+                                <i class="fas fa-info-circle me-1"></i> 暂无配额数据
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 教师配额状态 -->
+                <div class="teacher-quota-panel">
+                    <h5><i class="fas fa-chart-pie me-2"></i>教师剩余名额</h5>
+                    <div id="teacher-quota-status">
+                        <div class="text-center p-3 text-muted">
+                            <i class="fas fa-info-circle me-1"></i> 暂无配额数据
+                        </div>
+                    </div>
+                    
+                    <!-- 配额统计 -->
+                    <div class="quota-summary">
+                        <h6><i class="fas fa-calculator me-2"></i>配额统计</h6>
+                        <div class="d-flex justify-content-between">
+                            <span>总配额:</span>
+                            <strong id="total-quota">0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>已使用:</span>
+                            <strong id="used-quota">0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>剩余:</span>
+                            <strong id="remaining-quota">0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>学生总数:</span>
+                            <strong id="total-students">0</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mt-2">
+                            <span>匹配状态:</span>
+                            <strong id="quota-match-status" class="text-success">平衡</strong>
+                        </div>
+                        
+                        <!-- 添加自动分配按钮 -->
+                        <button class="btn btn-warning auto-assign-btn" id="auto-assign-quotas">
+                            <i class="fas fa-calculator me-1"></i> 自动分配配额
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 分享面板 -->
+                <div class="share-panel">
+                    <h5><i class="fas fa-share-alt me-2"></i>分享系统</h5>
+                    <p class="small text-muted">生成分享链接或二维码，与他人共享当前数据</p>
+                    <button class="btn btn-primary w-100 mb-3" id="generate-share-link">
+                        <i class="fas fa-link me-1"></i> 生成分享链接
+                    </button>
+                    
+                    <div id="share-link-container" style="display: none;">
+                        <label class="form-label">分享链接</label>
+                        <div class="input-group mb-3">
+                            <input type="text" class="form-control" id="share-link" readonly>
+                            <button class="btn btn-outline-secondary" id="copy-share-link">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </div>
+                        
+                        <div id="qrcode" class="d-flex justify-content-center"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 学生管理和分配 -->
+            <div class="col-md-8">
+                <div class="card student-card">
+                    <div class="card-header">
+                        <i class="fas fa-user-graduate me-2"></i>学生管理
+                    </div>
+                    <div class="card-body">
+                        <div class="import-box">
+                            <h5><i class="fas fa-file-import me-2"></i>导入学生名单</h5>
+                            <div class="file-type-selector">
+                                <div class="file-type-btn active" data-type="txt">TXT/CSV</div>
+                                <div class="file-type-btn" data-type="excel">Excel</div>
+                            </div>
+                            <p class="small text-muted">支持单列(姓名)或双列(班级,姓名)格式</p>
+                            <p class="small text-muted">文件名将作为班级名称</p>
+                            <div class="mb-3">
+                                <input class="form-control" type="file" id="student-file" accept=".csv,.txt,.xlsx,.xls">
+                            </div>
+                            <div class="import-actions">
+                                <button class="btn btn-primary w-75" id="import-students">
+                                    <i class="fas fa-upload me-1"></i> 导入学生
+                                </button>
+                                <button class="btn btn-danger w-25" id="clear-students-btn">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="new-student" class="form-label">添加新学生</label>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control" id="new-student" placeholder="学生姓名">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control" id="new-student-class" placeholder="班级(可选)">
+                                </div>
+                                <div class="col-md-2">
+                                    <button class="btn btn-success w-100" id="add-student">
+                                        <i class="fas fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="search-header">
+                                <label class="form-label mb-0">学生列表</label>
+                                <div class="d-flex align-items-center">
+                                    <div class="list-search-container">
+                                        <i class="fas fa-search list-search-icon"></i>
+                                        <input type="text" class="form-control list-search-input" id="student-search-input" placeholder="搜索学生...">
+                                    </div>
+                                    <button class="btn btn-primary search-btn" id="student-search-btn">
+                                        <i class="fas fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="student-list-filter">
+                                <span>班级筛选:</span>
+                                <div id="student-list-class-filters">
+                                    <span class="badge bg-primary class-badge active" data-class="all">全部</span>
+                                </div>
+                            </div>
+                            
+                            <div class="list-container" id="students-list">
+                                <div class="text-center p-3 text-muted">
+                                    <i class="fas fa-info-circle me-1"></i> 暂无学生数据
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 学生分配系统 -->
+                <div class="card assignment-card mt-4">
+                    <div class="card-header">
+                        <i class="fas fa-tasks me-2"></i>学生选导师系统
+                    </div>
+                    <div class="card-body">
+                        <!-- 搜索框和班级筛选 -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="search-container">
+                                    <i class="fas fa-search search-icon"></i>
+                                    <input type="text" class="form-control search-input" id="student-matrix-search" placeholder="搜索学生姓名...">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="class-filter">
+                                    <span>班级筛选:</span>
+                                    <div id="class-filters">
+                                        <span class="badge bg-primary class-badge active" data-class="all">全部</span>
+                                    </div>
+                                </div>
+                                <div class="status-filter mt-2">
+                                    <span>状态筛选:</span>
+                                    <div id="status-filters">
+                                        <span class="badge bg-primary status-badge active" data-status="all">全部</span>
+                                        <span class="badge bg-secondary status-badge" data-status="assigned">已选择</span>
+                                        <span class="badge bg-secondary status-badge" data-status="unassigned">未选择</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 学生矩阵 -->
+                        <div id="student-matrix-container">
+                            <div class="student-matrix" id="student-matrix">
+                                <div class="text-center p-3 text-muted w-100">
+                                    <i class="fas fa-info-circle me-1"></i> 请先导入学生数据
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons mt-3">
+                            <button class="btn btn-success" id="export-teachers">
+                                <i class="fas fa-download me-1"></i> 导出教师分配
+                            </button>
+                            <button class="btn btn-success" id="export-students">
+                                <i class="fas fa-download me-1"></i> 导出学生分配
+                            </button>
+                            <button class="btn btn-info" id="export-by-class">
+                                <i class="fas fa-download me-1"></i> 按班级导出
+                            </button>
+                            <button class="btn btn-danger" id="reset-assignments">
+                                <i class="fas fa-undo me-1"></i> 重置分配
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="container">
+            <p class="mb-0">智能选导师系统 &copy; 2025 - 高效、公平的学术指导匹配平台</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 数据存储
+        let teachers = [];
+        let students = [];
+        let classes = new Map(); // 使用Map存储班级信息
+        let classFiles = new Map(); // 存储文件名和班级的映射
+        let quotas = {};
+        let assignments = {};
+        let defaultQuota = 3;
+        let currentClassFilter = 'all';
+        let currentStudentListClassFilter = 'all';
+        let currentStatusFilter = 'all'; // 新增：状态筛选
+        let currentFileType = 'txt';
+        let teacherSearchText = '';
+        let studentSearchText = '';
+        let studentMatrixSearchText = '';
+
+        // DOM元素
+        const teacherCountElement = document.getElementById('teacher-count');
+        const studentCountElement = document.getElementById('student-count');
+        const matchCountElement = document.getElementById('match-count');
+        const pendingCountElement = document.getElementById('pending-count');
+        const teachersListElement = document.getElementById('teachers-list');
+        const studentsListElement = document.getElementById('students-list');
+        const teacherQuotasElement = document.getElementById('teacher-quotas');
+        const teacherQuotaStatusElement = document.getElementById('teacher-quota-status');
+        const studentMatrixElement = document.getElementById('student-matrix');
+        const studentMatrixSearchElement = document.getElementById('student-matrix-search');
+        const classFiltersElement = document.getElementById('class-filters');
+        const statusFiltersElement = document.getElementById('status-filters'); // 新增：状态筛选器
+        const studentListClassFiltersElement = document.getElementById('student-list-class-filters');
+        const teacherSearchInputElement = document.getElementById('teacher-search-input');
+        const studentSearchInputElement = document.getElementById('student-search-input');
+        const teacherSearchBtnElement = document.getElementById('teacher-search-btn');
+        const studentSearchBtnElement = document.getElementById('student-search-btn');
+        const totalQuotaElement = document.getElementById('total-quota');
+        const usedQuotaElement = document.getElementById('used-quota');
+        const remainingQuotaElement = document.getElementById('remaining-quota');
+        const totalStudentsElement = document.getElementById('total-students');
+        const quotaMatchStatusElement = document.getElementById('quota-match-status');
+
+        // 获取当前日期字符串，用于导出文件名
+        function getCurrentDateString() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            return `${year}${month}${day}`;
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('系统初始化 - 开始加载数据');
+            
+            // 设置文件类型选择
+            document.querySelectorAll('.file-type-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.file-type-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentFileType = this.dataset.type;
+                    console.log(`文件类型已设置为: ${currentFileType}`);
+                });
+            });
+
+            // 尝试从本地存储加载数据
+            loadFromLocalStorage();
+            
+            // 导出按钮事件绑定 - 添加详细日志
+            document.getElementById('export-teachers').addEventListener('click', function() {
+                console.log('用户点击了"导出教师分配"按钮');
+                try {
+                    exportTeachersXLSX();
+                } catch (error) {
+                    console.error('导出教师分配失败:', error);
+                    alert(`导出失败: ${error.message}\n请查看控制台获取详细信息`);
+                }
+            });
+
+            document.getElementById('export-students').addEventListener('click', function() {
+                console.log('用户点击了"导出学生分配"按钮');
+                try {
+                    exportStudentsXLSX();
+                } catch (error) {
+                    console.error('导出学生分配失败:', error);
+                    alert(`导出失败: ${error.message}\n请查看控制台获取详细信息`);
+                }
+            });
+
+            document.getElementById('export-by-class').addEventListener('click', function() {
+                console.log('用户点击了"按班级导出"按钮');
+                try {
+                    exportByClassXLSX();
+                } catch (error) {
+                    console.error('按班级导出失败:', error);
+                    alert(`导出失败: ${error.message}\n请查看控制台获取详细信息`);
+                }
+            });
+            
+            // 导入教师
+            document.getElementById('import-teachers').addEventListener('click', function() {
+                const fileInput = document.getElementById('teacher-file');
+                if (fileInput.files.length === 0) {
+                    alert('请选择教师文件');
+                    return;
+                }
+                console.log('开始导入教师文件:', fileInput.files[0].name);
+                parseFile(fileInput.files[0], 'teacher');
+            });
+
+            // 导入学生
+            document.getElementById('import-students').addEventListener('click', function() {
+                const fileInput = document.getElementById('student-file');
+                if (fileInput.files.length === 0) {
+                    alert('请选择学生文件');
+                    return;
+                }
+                
+                // 获取文件名（不含扩展名）作为班级名
+                const fileName = fileInput.files[0].name;
+                const className = fileName.substring(0, fileName.lastIndexOf('.'));
+                console.log(`开始导入学生文件: ${fileName}，班级名: ${className}`);
+                
+                parseFile(fileInput.files[0], 'student', className);
+            });
+
+            // 清空教师
+            document.getElementById('clear-teachers-btn').addEventListener('click', function() {
+                if (confirm('确定要清空所有教师数据吗？这将删除所有教师和配额信息。')) {
+                    teachers = [];
+                    quotas = {};
+                    updateTeacherQuotas();
+                    updateTeacherQuotaStatus();
+                    updateQuotaSummary();
+                    updateCounts();
+                    renderTeachers();
+                    saveToLocalStorage();
+                    console.log('所有教师数据已清空');
+                }
+            });
+
+            // 清空学生
+            document.getElementById('clear-students-btn').addEventListener('click', function() {
+                if (confirm('确定要清空所有学生数据吗？这将删除所有学生和分配信息。')) {
+                    students = [];
+                    classes = new Map();
+                    classFiles = new Map();
+                    assignments = {};
+                    updateClassFilters();
+                    updateStudentListClassFilters();
+                    updateStudentMatrix();
+                    updateQuotaSummary();
+                    updateCounts();
+                    renderStudents();
+                    saveToLocalStorage();
+                    console.log('所有学生数据已清空');
+                }
+            });
+
+            // 添加教师
+            document.getElementById('add-teacher').addEventListener('click', function() {
+                const teacherName = document.getElementById('new-teacher').value.trim();
+                if (teacherName) {
+                    addTeacher(teacherName);
+                    document.getElementById('new-teacher').value = '';
+                } else {
+                    alert('请输入教师姓名');
+                }
+            });
+
+            // 添加学生
+            document.getElementById('add-student').addEventListener('click', function() {
+                const studentName = document.getElementById('new-student').value.trim();
+                const studentClass = document.getElementById('new-student-class').value.trim();
+                
+                if (studentName) {
+                    addStudent(studentName, studentClass);
+                    document.getElementById('new-student').value = '';
+                    document.getElementById('new-student-class').value = '';
+                } else {
+                    alert('请输入学生姓名');
+                }
+            });
+
+            // 平均分配配额按钮绑定到autoAssignQuotas函数
+            document.getElementById('average-assign-quotas').addEventListener('click', autoAssignQuotas);
+
+            // 清空所有配额
+            document.getElementById('clear-all-quotas').addEventListener('click', function() {
+                if (confirm('确定要清空所有教师的配额吗？')) {
+                    quotas = {};
+                    updateTeacherQuotas();
+                    updateTeacherQuotaStatus();
+                    updateQuotaSummary();
+                    saveToLocalStorage();
+                    console.log('所有教师配额已清空');
+                }
+            });
+
+            // 重置所有分配
+            document.getElementById('reset-assignments').addEventListener('click', function() {
+                if (confirm('确定要重置所有分配吗？这将清除所有学生的导师选择并恢复教师配额。')) {
+                    resetAssignments();
+                }
+            });
+
+            // 保存数据
+            document.getElementById('save-data').addEventListener('click', function() {
+                saveToLocalStorage();
+                alert('数据已保存到本地存储！');
+            });
+
+            // 加载数据
+            document.getElementById('load-data').addEventListener('click', function() {
+                if (confirm('加载数据将覆盖当前所有数据，确定要继续吗？')) {
+                    loadFromLocalStorage();
+                    alert('数据已从本地存储加载！');
+                }
+            });
+
+            // 学生矩阵搜索功能
+            studentMatrixSearchElement.addEventListener('input', function() {
+                studentMatrixSearchText = this.value.toLowerCase();
+                updateStudentMatrix();
+            });
+
+            // 教师搜索按钮
+            teacherSearchBtnElement.addEventListener('click', function() {
+                teacherSearchText = teacherSearchInputElement.value.toLowerCase();
+                renderTeachers();
+            });
+
+            // 学生搜索按钮
+            studentSearchBtnElement.addEventListener('click', function() {
+                studentSearchText = studentSearchInputElement.value.toLowerCase();
+                renderStudents();
+            });
+
+            // 班级筛选
+            classFiltersElement.addEventListener('click', function(e) {
+                if (e.target.classList.contains('class-badge')) {
+                    setClassFilter(e.target.dataset.class);
+                }
+            });
+
+            // 状态筛选
+            statusFiltersElement.addEventListener('click', function(e) {
+                if (e.target.classList.contains('status-badge')) {
+                    setStatusFilter(e.target.dataset.status);
+                }
+            });
+
+            // 学生列表班级筛选
+            studentListClassFiltersElement.addEventListener('click', function(e) {
+                if (e.target.classList.contains('class-badge')) {
+                    setStudentListClassFilter(e.target.dataset.class);
+                }
+            });
+
+            // 生成分享链接
+            document.getElementById('generate-share-link').addEventListener('click', function() {
+                generateShareLink();
+            });
+
+            // 复制分享链接
+            document.getElementById('copy-share-link').addEventListener('click', function() {
+                const shareInput = document.getElementById('share-link');
+                shareInput.select();
+                document.execCommand('copy');
+                alert('链接已复制到剪贴板');
+            });
+
+            // 自动分配配额
+            document.getElementById('auto-assign-quotas').addEventListener('click', function() {
+                if (teachers.length === 0) {
+                    alert('请先导入教师数据！');
+                    return;
+                }
+                
+                if (students.length === 0) {
+                    alert('请先导入学生数据！');
+                    return;
+                }
+                
+                autoAssignQuotas();
+            });
+
+            // 初始化显示
+            updateCounts();
+            renderTeachers();
+            renderStudents();
+            updateTeacherQuotas();
+            updateTeacherQuotaStatus();
+            updateQuotaSummary();
+            updateClassFilters();
+            updateStatusFilters();
+            updateStudentListClassFilters();
+            updateStudentMatrix();
+            
+            console.log('系统初始化完成');
+        });
+
+        // 解析上传的文件
+        function parseFile(file, type, className = '') {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    if (currentFileType === 'excel') {
+                        // 处理Excel文件
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                        const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+                        
+                        if (type === 'teacher') {
+                            // 处理教师Excel
+                            const newTeachers = jsonData
+                                .filter(row => row.length > 0 && row[0])
+                                .map(row => row[0].toString().trim())
+                                .filter(teacher => teacher && !teachers.includes(teacher));
+                                
+                            teachers = [...teachers, ...newTeachers];
+                            console.log(`成功导入 ${newTeachers.length} 位教师`);
+                            renderTeachers();
+                        } else {
+                            // 处理学生Excel
+                            const newStudents = [];
+                            jsonData.forEach(row => {
+                                if (row.length >= 1) {
+                                    // 判断数据格式：单列(姓名)或双列(班级,姓名)
+                                    let name, studentClassName;
+                                    
+                                    if (row.length === 1) {
+                                        // 单列：只有姓名
+                                        name = row[0] ? row[0].toString().trim() : '';
+                                        studentClassName = className || '';
+                                    } else {
+                                        // 双列：班级,姓名
+                                        studentClassName = row[0] ? row[0].toString().trim() : '';
+                                        name = row[1] ? row[1].toString().trim() : '';
+                                    }
+                                    
+                                    // 如果导入时指定了班级名，使用指定的班级名
+                                    if (className && !studentClassName) {
+                                        studentClassName = className;
+                                    }
+                                    
+                                    if (name && !students.some(s => s.name === name && s.class === studentClassName)) {
+                                        newStudents.push({
+                                            name: name,
+                                            class: studentClassName,
+                                            fileClass: className // 记录导入的文件名作为班级
+                                        });
+                                        
+                                        if (studentClassName) {
+                                            // 使用Map存储班级信息
+                                            if (!classes.has(studentClassName)) {
+                                                classes.set(studentClassName, new Set());
+                                            }
+                                            classes.get(studentClassName).add(name);
+                                            
+                                            // 存储文件名和班级名的映射
+                                            if (className && !classFiles.has(className)) {
+                                                classFiles.set(className, studentClassName);
+                                            }
+                                        }
+                                    }
+                                }
+                            });
+                            
+                            students = [...students, ...newStudents];
+                            console.log(`成功导入 ${newStudents.length} 名学生`);
+                            renderStudents();
+                            updateClassFilters();
+                            updateStudentListClassFilters();
+                        }
+                    } else {
+                        // 处理TXT/CSV文件
+                        const content = e.target.result;
+                        
+                        if (type === 'teacher') {
+                            // 教师文件处理
+                            const lines = content.split(/\r?\n/).filter(line => line.trim() !== '');
+                            // 去重处理
+                            const newTeachers = lines.filter(teacher => !teachers.includes(teacher));
+                            teachers = [...teachers, ...newTeachers];
+                            console.log(`成功导入 ${newTeachers.length} 位教师`);
+                            renderTeachers();
+                        } else {
+                            // 学生文件处理 - 支持单列和双列
+                            Papa.parse(content, {
+                                header: false,
+                                skipEmptyLines: true,
+                                complete: function(results) {
+                                    const newStudents = [];
+                                    results.data.forEach(row => {
+                                        if (row.length >= 1) {
+                                            // 判断数据格式：单列(姓名)或双列(班级,姓名)
+                                            let name, studentClassName;
+                                            
+                                            if (row.length === 1) {
+                                                // 单列：只有姓名
+                                                name = row[0].trim();
+                                                studentClassName = className || '';
+                                            } else {
+                                                // 双列：班级,姓名
+                                                studentClassName = row[0].trim();
+                                                name = row[1].trim();
+                                            }
+                                            
+                                            // 如果导入时指定了班级名，使用指定的班级名
+                                            if (className && !studentClassName) {
+                                                studentClassName = className;
+                                            }
+                                            
+                                            if (name && !students.some(s => s.name === name && s.class === studentClassName)) {
+                                                newStudents.push({
+                                                    name: name,
+                                                    class: studentClassName,
+                                                    fileClass: className // 记录导入的文件名作为班级
+                                                });
+                                                
+                                                if (studentClassName) {
+                                                    // 使用Map存储班级信息
+                                                    if (!classes.has(studentClassName)) {
+                                                        classes.set(studentClassName, new Set());
+                                                    }
+                                                    classes.get(studentClassName).add(name);
+                                                    
+                                                    // 存储文件名和班级名的映射
+                                                    if (className && !classFiles.has(className)) {
+                                                        classFiles.set(className, studentClassName);
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    });
+                                    
+                                    students = [...students, ...newStudents];
+                                    console.log(`成功导入 ${newStudents.length} 名学生`);
+                                    renderStudents();
+                                    updateClassFilters();
+                                    updateStudentListClassFilters();
+                                },
+                                error: function(error) {
+                                    console.error('CSV解析错误:', error);
+                                    alert('文件解析错误，请检查文件格式。');
+                                }
+                            });
+                        }
+                    }
+                    
+                    updateCounts();
+                    updateTeacherQuotas();
+                    updateTeacherQuotaStatus();
+                    updateQuotaSummary();
+                    updateStudentMatrix();
+                    saveToLocalStorage();
+                } catch (error) {
+                    console.error('文件处理错误:', error);
+                    alert('文件处理错误，请检查文件格式。');
+                }
+            };
+            
+            if (currentFileType === 'excel') {
+                reader.readAsArrayBuffer(file);
+            } else {
+                reader.readAsText(file);
+            }
+        }
+
+        // 添加教师
+        function addTeacher(name) {
+            if (teachers.includes(name)) {
+                alert('该教师已存在！');
+                return;
+            }
+            
+            teachers.push(name);
+            renderTeachers();
+            updateCounts();
+            updateTeacherQuotas();
+            updateTeacherQuotaStatus();
+            updateQuotaSummary();
+            saveToLocalStorage();
+            console.log(`已添加教师: ${name}`);
+        }
+
+        // 添加学生
+        function addStudent(name, className) {
+            if (students.some(s => s.name === name)) {
+                alert('该学生已存在！');
+                return;
+            }
+            
+            students.push({
+                name: name,
+                class: className
+            });
+            
+            if (className) {
+                if (!classes.has(className)) {
+                    classes.set(className, new Set());
+                }
+                classes.get(className).add(name);
+            }
+            
+            renderStudents();
+            updateClassFilters();
+            updateStudentListClassFilters();
+            updateCounts();
+            updateQuotaSummary();
+            updateStudentMatrix();
+            saveToLocalStorage();
+            console.log(`已添加学生: ${name} (班级: ${className || '未分班'})`);
+        }
+
+        // 删除教师
+        function deleteTeacher(index) {
+            const teacherName = teachers[index];
+            
+            // 检查是否有学生已选择该教师
+            let hasAssignments = false;
+            for (const student in assignments) {
+                if (assignments[student] === teacherName) {
+                    hasAssignments = true;
+                    break;
+                }
+            }
+            
+            if (hasAssignments) {
+                alert('无法删除该教师，因为有学生已选择该教师作为导师！');
+                return;
+            }
+            
+            // 删除教师及其配额
+            teachers.splice(index, 1);
+            if (quotas[teacherName]) {
+                delete quotas[teacherName];
+            }
+            
+            renderTeachers();
+            updateTeacherQuotas();
+            updateTeacherQuotaStatus();
+            updateQuotaSummary();
+            updateCounts();
+            saveToLocalStorage();
+            console.log(`已删除教师: ${teacherName}`);
+        }
+
+        // 删除学生
+        function deleteStudent(index) {
+            const student = students[index];
+            
+            // 如果学生已分配导师，释放配额
+            if (assignments[student.name]) {
+                const previousTeacher = assignments[student.name];
+                delete assignments[student.name];
+                
+                // 更新配额使用情况
+                if (quotas[previousTeacher]) {
+                    quotas[previousTeacher].used = Math.max(0, quotas[previousTeacher].used - 1);
+                }
+            }
+            
+            students.splice(index, 1);
+            
+            // 更新班级列表
+            updateClassList();
+            
+            renderStudents();
+            updateClassFilters();
+            updateStudentListClassFilters();
+            updateStudentMatrix();
+            updateTeacherQuotas();
+            updateTeacherQuotaStatus();
+            updateQuotaSummary();
+            updateCounts();
+            saveToLocalStorage();
+            console.log(`已删除学生: ${student.name}`);
+        }
+
+        // 更新班级列表
+        function updateClassList() {
+            classes = new Map();
+            students.forEach(student => {
+                if (student.class) {
+                    if (!classes.has(student.class)) {
+                        classes.set(student.class, new Set());
+                    }
+                    classes.get(student.class).add(student.name);
+                }
+            });
+        }
+
+        // 设置教师配额
+        function setTeacherQuota(teacherName, quota) {
+            quota = parseInt(quota) || 0;
+            
+            if (quota < 0) {
+                alert('配额不能为负数！');
+                return;
+            }
+            
+            // 检查配额是否小于已分配数量
+            const currentUsed = quotas[teacherName]?.used || 0;
+            if (quota < currentUsed) {
+                alert(`无法设置配额为 ${quota}，因为已有 ${currentUsed} 名学生选择了该导师！`);
+                return;
+            }
+            
+            if (!quotas[teacherName]) {
+                quotas[teacherName] = { total: quota, used: currentUsed };
+            } else {
+                quotas[teacherName].total = quota;
+                quotas[teacherName].used = currentUsed;
+            }
+            
+            updateTeacherQuotas();
+            updateTeacherQuotaStatus();
+            updateQuotaSummary();
+            updateStudentMatrix();
+            saveToLocalStorage();
+            console.log(`已设置教师 ${teacherName} 的配额为: ${quota}`);
+        }
+
+        // 自动分配教师配额
+        function autoAssignQuotas() {
+            if (teachers.length === 0) {
+                alert('请先导入教师数据！');
+                return;
+            }
+            
+            if (students.length === 0) {
+                alert('请先导入学生数据！');
+                return;
+            }
+            
+            // 计算平均配额和余数
+            const totalStudents = students.length;
+            const baseQuota = Math.floor(totalStudents / teachers.length);
+            const remainder = totalStudents % teachers.length;
+            
+            // 为每位教师分配基础配额
+            teachers.forEach(teacher => {
+                quotas[teacher] = {
+                    total: baseQuota,
+                    used: quotas[teacher]?.used || 0
+                };
+            });
+            
+            // 将余数分配给前几位教师
+            for (let i = 0; i < remainder; i++) {
+                if (teachers[i]) {
+                    quotas[teachers[i]].total += 1;
+                }
+            }
+            
+            // 更新UI
+            updateTeacherQuotas();
+            updateTeacherQuotaStatus();
+            updateQuotaSummary();
+            updateStudentMatrix();
+            saveToLocalStorage();
+            
+            console.log(`配额已自动分配完成！基础配额: ${baseQuota}, 额外分配: ${remainder} 个名额`);
+            alert(`配额已自动分配完成！每位教师基础配额: ${baseQuota}, 额外分配: ${remainder} 个名额`);
+        }
+
+        // 删除教师配额
+        function deleteTeacherQuota(teacherName) {
+            // 检查是否有学生已选择该教师
+            let hasAssignments = false;
+            for (const student in assignments) {
+                if (assignments[student] === teacherName) {
+                    hasAssignments = true;
+                    break;
+                }
+            }
+            
+            if (hasAssignments) {
+                alert('无法删除该教师的配额，因为有学生已选择该教师作为导师！');
+                return;
+            }
+            
+            if (quotas[teacherName]) {
+                delete quotas[teacherName];
+                updateTeacherQuotas();
+                updateTeacherQuotaStatus();
+                updateQuotaSummary();
+                updateStudentMatrix();
+                saveToLocalStorage();
+                console.log(`已删除教师 ${teacherName} 的配额`);
+            }
+        }
+
+        // 学生选择导师
+        function assignTeacher(studentName, teacherName) {
+            // 检查是否已选择导师
+            if (assignments[studentName]) {
+                const previousTeacher = assignments[studentName];
+                
+                // 释放之前的配额
+                if (quotas[previousTeacher]) {
+                    quotas[previousTeacher].used = Math.max(0, quotas[previousTeacher].used - 1);
+                }
+            }
+            
+            // 设置新的导师
+            assignments[studentName] = teacherName;
+            
+            // 更新配额使用情况
+            if (quotas[teacherName]) {
+                quotas[teacherName].used = (quotas[teacherName].used || 0) + 1;
+            }
+            
+            updateStudentMatrix();
+            updateTeacherQuotas();
+            updateTeacherQuotaStatus();
+            updateQuotaSummary();
+            updateCounts();
+            saveToLocalStorage();
+            console.log(`学生 ${studentName} 已选择导师: ${teacherName}`);
+        }
+
+        // 重置分配
+        function resetAssignments() {
+            // 保存原始配额设置
+            const originalQuotas = {};
+            for (const teacher in quotas) {
+                originalQuotas[teacher] = {
+                    total: quotas[teacher].total,
+                    used: 0  // 重置使用量为0
+                };
+            }
+            
+            // 清空分配
+            assignments = {};
+            
+            // 恢复配额设置
+            quotas = originalQuotas;
+            
+            // 更新UI
+            updateStudentMatrix();
+            updateTeacherQuotas();
+            updateTeacherQuotaStatus();
+            updateQuotaSummary();
+            updateCounts();
+            saveToLocalStorage();
+            
+            console.log('所有分配已重置');
+            alert('所有分配已重置，教师配额已恢复！');
+        }
+
+        // 渲染教师列表 - 添加搜索功能
+        function renderTeachers() {
+            teachersListElement.innerHTML = '';
+            
+            if (teachers.length === 0) {
+                teachersListElement.innerHTML = `
+                    <div class="text-center p-3 text-muted">
+                        <i class="fas fa-info-circle me-1"></i> 暂无教师数据
+                    </div>
+                `;
+                return;
+            }
+            
+            // 过滤教师
+            let filteredTeachers = teachers;
+            if (teacherSearchText) {
+                filteredTeachers = teachers.filter(teacher => 
+                    teacher.toLowerCase().includes(teacherSearchText)
+                );
+            }
+            
+            if (filteredTeachers.length === 0) {
+                teachersListElement.innerHTML = `
+                    <div class="text-center p-3 text-muted">
+                        <i class="fas fa-info-circle me-1"></i> 没有找到匹配的教师
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredTeachers.forEach((teacher, index) => {
+                const item = document.createElement('div');
+                item.className = 'list-item teacher-item';
+                item.innerHTML = `
+                    <span>${teacher}</span>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteTeacher(${index})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                teachersListElement.appendChild(item);
+            });
+        }
+
+        // 渲染学生列表 - 添加搜索和班级筛选功能
+        function renderStudents() {
+            studentsListElement.innerHTML = '';
+            
+            if (students.length === 0) {
+                studentsListElement.innerHTML = `
+                    <div class="text-center p-3 text-muted">
+                        <i class="fas fa-info-circle me-1"></i> 暂无学生数据
+                    </div>
+                `;
+                return;
+            }
+            
+            // 过滤学生
+            let filteredStudents = students;
+            
+            // 按班级筛选
+            if (currentStudentListClassFilter !== 'all') {
+                filteredStudents = filteredStudents.filter(student => 
+                    student.class === currentStudentListClassFilter
+                );
+            }
+            
+            // 按搜索词筛选
+            if (studentSearchText) {
+                filteredStudents = filteredStudents.filter(student => 
+                    student.name.toLowerCase().includes(studentSearchText)
+                );
+            }
+            
+            if (filteredStudents.length === 0) {
+                studentsListElement.innerHTML = `
+                    <div class="text-center p-3 text-muted">
+                        <i class="fas fa-info-circle me-1"></i> 没有找到匹配的学生
+                    </div>
+                `;
+                return;
+            }
+            
+            filteredStudents.forEach((student, index) => {
+                const assignedTeacher = assignments[student.name] || '';
+                
+                const item = document.createElement('div');
+                item.className = 'list-item student-item';
+                item.innerHTML = `
+                    <div>
+                        <div>${student.name}</div>
+                        ${student.class ? `<div class="small text-muted">班级: ${student.class}</div>` : ''}
+                        ${assignedTeacher ? `<div class="small text-primary">导师: ${assignedTeacher}</div>` : ''}
+                    </div>
+                    <button class="btn btn-sm btn-outline-danger" onclick="deleteStudent(${index})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                `;
+                studentsListElement.appendChild(item);
+            });
+        }
+
+        // 更新教师配额显示
+        function updateTeacherQuotas() {
+            teacherQuotasElement.innerHTML = '';
+            
+            if (teachers.length === 0) {
+                teacherQuotasElement.innerHTML = `
+                    <div class="text-center p-3 text-muted">
+                        <i class="fas fa-info-circle me-1"></i> 暂无教师数据
+                    </div>
+                `;
+                return;
+            }
+            
+            teachers.forEach(teacher => {
+                const quota = quotas[teacher] || { total: 0, used: 0 };
+                const remaining = quota.total - quota.used;
+                
+                const item = document.createElement('div');
+                item.className = 'list-item';
+                item.innerHTML = `
+                    <div class="w-100">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="teacher-name">${teacher}</span>
+                            <span class="quota-badge ${remaining > 0 ? 'bg-success' : 'bg-danger'}">
+                                ${quota.used}/${quota.total}
+                            </span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar ${remaining > 0 ? 'bg-success' : 'bg-danger'}" 
+                                 role="progressbar" 
+                                 style="width: ${quota.total > 0 ? (quota.used / quota.total) * 100 : 0}%">
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <input type="number" class="form-control form-control-sm" 
+                                   value="${quota.total}" 
+                                   style="width: 80px;"
+                                   onchange="setTeacherQuota('${teacher}', this.value)">
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteTeacherQuota('${teacher}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                teacherQuotasElement.appendChild(item);
+            });
+        }
+
+        // 更新教师配额状态
+        function updateTeacherQuotaStatus() {
+            teacherQuotaStatusElement.innerHTML = '';
+            
+            if (teachers.length === 0) {
+                teacherQuotaStatusElement.innerHTML = `
+                    <div class="text-center p-3 text-muted">
+                        <i class="fas fa-info-circle me-1"></i> 暂无教师数据
+                    </div>
+                `;
+                return;
+            }
+            
+            teachers.forEach(teacher => {
+                const quota = quotas[teacher] || { total: 0, used: 0 };
+                const remaining = quota.total - quota.used;
+                
+                const item = document.createElement('div');
+                item.className = 'teacher-quota-item';
+                item.innerHTML = `
+                    <span class="teacher-name">${teacher}</span>
+                    <div class="quota-status">
+                        <span class="badge ${remaining > 0 ? 'bg-success' : 'bg-danger'}">
+                            ${remaining}/${quota.total}
+                        </span>
+                    </div>
+                `;
+                teacherQuotaStatusElement.appendChild(item);
+            });
+        }
+
+        // 更新配额统计
+        function updateQuotaSummary() {
+            let totalQuota = 0;
+            let usedQuota = 0;
+            
+            for (const teacher in quotas) {
+                totalQuota += quotas[teacher].total || 0;
+                usedQuota += quotas[teacher].used || 0;
+            }
+            
+            const remainingQuota = totalQuota - usedQuota;
+            const totalStudents = students.length;
+            
+            totalQuotaElement.textContent = totalQuota;
+            usedQuotaElement.textContent = usedQuota;
+            remainingQuotaElement.textContent = remainingQuota;
+            totalStudentsElement.textContent = totalStudents;
+            
+            // 更新匹配状态
+            if (totalQuota === totalStudents) {
+                quotaMatchStatusElement.textContent = "平衡";
+                quotaMatchStatusElement.className = "text-success";
+            } else if (totalQuota > totalStudents) {
+                quotaMatchStatusElement.textContent = "配额过多";
+                quotaMatchStatusElement.className = "text-warning";
+            } else {
+                quotaMatchStatusElement.textContent = "配额不足";
+                quotaMatchStatusElement.className = "text-danger";
+            }
+        }
+
+        // 更新班级筛选器（学生选导师矩阵）
+        function updateClassFilters() {
+            classFiltersElement.innerHTML = '';
+            
+            // 添加"全部"选项
+            const allBadge = document.createElement('span');
+            allBadge.className = 'badge bg-primary class-badge active';
+            allBadge.textContent = '全部';
+            allBadge.dataset.class = 'all';
+            classFiltersElement.appendChild(allBadge);
+            
+            // 添加各个班级选项
+            classes.forEach((students, className) => {
+                if (className) { // 确保班级名称不为空
+                    const classBadge = document.createElement('span');
+                    classBadge.className = 'badge bg-secondary class-badge';
+                    classBadge.textContent = className;
+                    classBadge.dataset.class = className;
+                    classFiltersElement.appendChild(classBadge);
+                }
+            });
+        }
+
+        // 更新状态筛选器
+        function updateStatusFilters() {
+            statusFiltersElement.innerHTML = '';
+            
+            // 添加"全部"选项
+            const allBadge = document.createElement('span');
+            allBadge.className = 'badge bg-primary status-badge active';
+            allBadge.textContent = '全部';
+            allBadge.dataset.status = 'all';
+            statusFiltersElement.appendChild(allBadge);
+            
+            // 添加各个状态选项
+            const statuses = [
+                { status: 'assigned', text: '已选择' },
+                { status: 'unassigned', text: '未选择' }
+            ];
+            
+            statuses.forEach(({ status, text }) => {
+                const statusBadge = document.createElement('span');
+                statusBadge.className = 'badge bg-secondary status-badge';
+                statusBadge.textContent = text;
+                statusBadge.dataset.status = status;
+                statusFiltersElement.appendChild(statusBadge);
+            });
+        }
+
+        // 更新学生列表班级筛选器
+        function updateStudentListClassFilters() {
+            studentListClassFiltersElement.innerHTML = '';
+            
+            // 添加"全部"选项
+            const allBadge = document.createElement('span');
+            allBadge.className = 'badge bg-primary class-badge active';
+            allBadge.textContent = '全部';
+            allBadge.dataset.class = 'all';
+            studentListClassFiltersElement.appendChild(allBadge);
+            
+            // 添加各个班级选项
+            classes.forEach((students, className) => {
+                if (className) { // 确保班级名称不为空
+                    const classBadge = document.createElement('span');
+                    classBadge.className = 'badge bg-secondary class-badge';
+                    classBadge.textContent = className;
+                    classBadge.dataset.class = className;
+                    studentListClassFiltersElement.appendChild(classBadge);
+                }
+            });
+        }
+
+        // 设置班级筛选（学生选导师矩阵）
+        function setClassFilter(className) {
+            currentClassFilter = className;
+            
+            // 更新激活状态
+            document.querySelectorAll('#class-filters .class-badge').forEach(badge => {
+                if (badge.dataset.class === className) {
+                    badge.classList.remove('bg-secondary');
+                    badge.classList.add('bg-primary');
+                } else {
+                    badge.classList.remove('bg-primary');
+                    badge.classList.add('bg-secondary');
+                }
+            });
+            
+            updateStudentMatrix();
+            console.log(`已选择班级筛选: ${className}`);
+        }
+
+        // 设置状态筛选
+        function setStatusFilter(status) {
+            currentStatusFilter = status;
+            
+            // 更新激活状态
+            document.querySelectorAll('#status-filters .status-badge').forEach(badge => {
+                if (badge.dataset.status === status) {
+                    badge.classList.remove('bg-secondary');
+                    badge.classList.add('bg-primary');
+                } else {
+                    badge.classList.remove('bg-primary');
+                    badge.classList.add('bg-secondary');
+                }
+            });
+            
+            updateStudentMatrix();
+            console.log(`已选择状态筛选: ${status}`);
+        }
+
+        // 设置学生列表班级筛选
+        function setStudentListClassFilter(className) {
+            currentStudentListClassFilter = className;
+            
+            // 更新激活状态
+            document.querySelectorAll('#student-list-class-filters .class-badge').forEach(badge => {
+                if (badge.dataset.class === className) {
+                    badge.classList.remove('bg-secondary');
+                    badge.classList.add('bg-primary');
+                } else {
+                    badge.classList.remove('bg-primary');
+                    badge.classList.add('bg-secondary');
+                }
+            });
+            
+            renderStudents();
+            console.log(`学生列表已筛选班级: ${className}`);
+        }
+
+        // 更新学生矩阵 - 修改为按班级分组显示，并支持状态筛选
+        function updateStudentMatrix() {
+            studentMatrixElement.innerHTML = '';
+            
+            if (students.length === 0) {
+                studentMatrixElement.innerHTML = `
+                    <div class="text-center p-3 text-muted w-100">
+                        <i class="fas fa-info-circle me-1"></i> 请先导入学生数据
+                    </div>
+                `;
+                return;
+            }
+            
+            if (teachers.length === 0) {
+                studentMatrixElement.innerHTML = `
+                    <div class="text-center p-3 text-muted w-100">
+                        <i class="fas fa-info-circle me-1"></i> 请先导入教师数据
+                    </div>
+                `;
+                return;
+            }
+            
+            // 获取搜索关键词
+            const searchText = studentMatrixSearchText.toLowerCase();
+            
+            // 按班级分组学生
+            const studentsByClass = {};
+            students.forEach(student => {
+                const className = student.class || '未分班';
+                if (!studentsByClass[className]) {
+                    studentsByClass[className] = [];
+                }
+                studentsByClass[className].push(student);
+            });
+            
+            // 过滤学生
+            let hasStudents = false;
+            
+            // 遍历所有班级
+            for (const className in studentsByClass) {
+                // 按班级筛选
+                if (currentClassFilter !== 'all' && currentClassFilter !== className) {
+                    continue;
+                }
+                
+                let classStudents = studentsByClass[className];
+                
+                // 按搜索词筛选
+                if (searchText) {
+                    classStudents = classStudents.filter(student => 
+                        student.name.toLowerCase().includes(searchText)
+                    );
+                }
+                
+                // 按状态筛选
+                if (currentStatusFilter !== 'all') {
+                    if (currentStatusFilter === 'assigned') {
+                        classStudents = classStudents.filter(student => assignments[student.name]);
+                    } else if (currentStatusFilter === 'unassigned') {
+                        classStudents = classStudents.filter(student => !assignments[student.name]);
+                    }
+                }
+                
+                if (classStudents.length === 0) {
+                    continue;
+                }
+                
+                hasStudents = true;
+                
+                // 添加班级分隔线
+                if (currentClassFilter === 'all') {
+                    const divider = document.createElement('div');
+                    divider.className = 'class-divider';
+                    divider.innerHTML = `<span class="class-divider-label">${className}</span>`;
+                    studentMatrixElement.appendChild(divider);
+                }
+                
+                // 创建学生卡片
+                classStudents.forEach(student => {
+                    const assignedTeacher = assignments[student.name] || '待分配';
+                    
+                    const card = document.createElement('div');
+                    card.className = 'student-card-item';
+                    
+                    // 添加文件班级标识
+                    if (student.fileClass) {
+                        const badge = document.createElement('span');
+                        badge.className = 'badge bg-info file-class-badge';
+                        badge.textContent = student.fileClass;
+                        card.appendChild(badge);
+                    }
+                    
+                    const cardContent = document.createElement('div');
+                    cardContent.innerHTML = `
+                        <div class="student-name">${student.name}</div>
+                        ${student.class ? `<div class="student-class">${student.class}</div>` : ''}
+                        <div class="student-assignment">${assignedTeacher}</div>
+                        <div class="student-actions">
+                            <select class="form-select form-select-sm" onchange="assignTeacher('${student.name}', this.value)">
+                                <option value="">选择导师</option>
+                                ${teachers.map(teacher => {
+                                    const quota = quotas[teacher] || { total: 0, used: 0 };
+                                    const remaining = quota.total - quota.used;
+                                    const disabled = remaining <= 0 && teacher !== assignedTeacher;
+                                    
+                                    return `
+                                        <option value="${teacher}" 
+                                                ${teacher === assignedTeacher ? 'selected' : ''}
+                                                ${disabled ? 'disabled' : ''}>
+                                            ${teacher} (${remaining})
+                                        </option>
+                                    `;
+                                }).join('')}
+                            </select>
+                        </div>
+                    `;
+                    
+                    card.appendChild(cardContent);
+                    studentMatrixElement.appendChild(card);
+                });
+            }
+            
+            if (!hasStudents) {
+                studentMatrixElement.innerHTML = `
+                    <div class="text-center p-3 text-muted w-100">
+                        <i class="fas fa-info-circle me-1"></i> 没有找到匹配的学生
+                    </div>
+                `;
+            }
+        }
+
+        // 更新计数
+        function updateCounts() {
+            teacherCountElement.textContent = teachers.length;
+            studentCountElement.textContent = students.length;
+            
+            const matchedCount = Object.keys(assignments).length;
+            matchCountElement.textContent = matchedCount;
+            pendingCountElement.textContent = students.length - matchedCount;
+            
+            console.log(`数据统计已更新 - 教师: ${teachers.length}, 学生: ${students.length}, 已匹配: ${matchedCount}`);
+        }
+
+        // 导出教师XLSX - 添加详细日志和错误处理
+        function exportTeachersXLSX() {
+            console.log('开始导出教师分配数据');
+            
+            // 前置检查
+            if (teachers.length === 0) {
+                console.log('导出失败: 没有教师数据');
+                alert('没有教师数据可导出');
+                return;
+            }
+            
+            try {
+                const dateStr = getCurrentDateString();
+                const fileName = `教师指导名单_${dateStr}.xlsx`;
+                
+                console.log(`正在准备导出文件: ${fileName}`);
+                
+                // 准备数据
+                const data = [["教师姓名", "学生姓名", "学生班级", "指导状态"]];
+                
+                teachers.forEach(teacher => {
+                    // 查找该教师指导的学生
+                    const assignedStudents = [];
+                    for (const studentName in assignments) {
+                        if (assignments[studentName] === teacher) {
+                            // 找到这个学生的信息
+                            const student = students.find(s => s.name === studentName);
+                            assignedStudents.push({
+                                name: studentName,
+                                class: student ? student.class || '未分班' : '未分班'
+                            });
+                        }
+                    }
+                    
+                    console.log(`教师 ${teacher} 有 ${assignedStudents.length} 名学生`);
+                    
+                    // 如果没有学生，添加一行空数据
+                    if (assignedStudents.length === 0) {
+                        data.push([teacher, '', '', '无学生']);
+                    } else {
+                        // 每个学生一行
+                        assignedStudents.forEach(student => {
+                            data.push([teacher, student.name, student.class, '已分配']);
+                        });
+                    }
+                });
+                
+                console.log('数据准备完成，开始生成Excel文件');
+                
+                // 创建工作簿和工作表
+                const ws = XLSX.utils.aoa_to_sheet(data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "教师指导名单");
+                
+                // 导出文件
+                XLSX.writeFile(wb, fileName);
+                
+                console.log(`导出成功: ${fileName}`);
+                alert(`教师分配数据已成功导出为Excel文件:\n${fileName}`);
+            } catch (error) {
+                console.error('导出教师分配失败:', error);
+                alert(`导出失败: ${error.message}\n请查看控制台获取详细信息`);
+            }
+        }
+
+        // 导出学生XLSX - 添加详细日志和错误处理
+        function exportStudentsXLSX() {
+            console.log('开始导出学生分配数据');
+            
+            // 前置检查
+            if (students.length === 0) {
+                console.log('导出失败: 没有学生数据');
+                alert('没有学生数据可导出');
+                return;
+            }
+            
+            try {
+                const dateStr = getCurrentDateString();
+                const fileName = `学生导师名单_${dateStr}.xlsx`;
+                
+                console.log(`正在准备导出文件: ${fileName}`);
+                
+                // 准备数据
+                const data = [["学生姓名", "班级", "指导老师"]];
+                
+                students.forEach(student => {
+                    const teacher = assignments[student.name] || '待分配';
+                    const className = student.class || '未分班';
+                    data.push([student.name, className, teacher]);
+                });
+                
+                console.log(`数据准备完成，共 ${data.length-1} 条学生记录`);
+                
+                // 创建工作簿和工作表
+                const ws = XLSX.utils.aoa_to_sheet(data);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "学生导师名单");
+                
+                // 导出文件
+                XLSX.writeFile(wb, fileName);
+                
+                console.log(`导出成功: ${fileName}`);
+                alert(`学生分配数据已成功导出为Excel文件:\n${fileName}`);
+            } catch (error) {
+                console.error('导出学生分配失败:', error);
+                alert(`导出失败: ${error.message}\n请查看控制台获取详细信息`);
+            }
+        }
+
+        // 按班级导出XLSX - 添加详细日志和错误处理
+        function exportByClassXLSX() {
+            console.log('开始按班级导出分配数据');
+            
+            // 前置检查
+            if (students.length === 0) {
+                console.log('导出失败: 没有学生数据');
+                alert('没有学生数据可导出');
+                return;
+            }
+            
+            if (classes.size === 0) {
+                console.log('导出失败: 没有班级数据');
+                alert('没有班级数据可导出，请先为学生分配班级');
+                return;
+            }
+            
+            try {
+                const dateStr = getCurrentDateString();
+                const fileName = `按班级分配名单_${dateStr}.xlsx`;
+                
+                console.log(`正在准备导出文件: ${fileName}`);
+                
+                // 创建新的工作簿
+                const wb = XLSX.utils.book_new();
+                let totalAssigned = 0;
+                let totalStudents = 0;
+                
+                // 创建汇总数据
+                const summaryData = [["班级", "学生总数", "已分配", "未分配", "分配率"]];
+                
+                // 为每个班级创建一个工作表
+                classes.forEach((studentsSet, className) => {
+                    const classStudents = students.filter(student => student.class === className);
+                    totalStudents += classStudents.length;
+                    
+                    if (classStudents.length > 0) {
+                        const data = [[`${className} - 学生导师分配`, '', '']];
+                        data.push(["学生姓名", "指导老师", "状态"]);
+                        
+                        let assignedCount = 0;
+                        
+                        classStudents.forEach(student => {
+                            const teacher = assignments[student.name] || '待分配';
+                            const status = assignments[student.name] ? '已分配' : '未分配';
+                            
+                            if (status === '已分配') {
+                                assignedCount++;
+                                totalAssigned++;
+                            }
+                            
+                            data.push([student.name, teacher, status]);
+                        });
+                        
+                        // 添加班级统计
+                        data.push(['', '', '']);
+                        data.push(['班级总数', '', classStudents.length]);
+                        data.push(['已分配', '', assignedCount]);
+                        data.push(['未分配', '', classStudents.length - assignedCount]);
+                        data.push(['分配率', '', `${((assignedCount / classStudents.length) * 100).toFixed(2)}%`]);
+                        
+                        // 添加到汇总
+                        summaryData.push([
+                            className, 
+                            classStudents.length, 
+                            assignedCount, 
+                            classStudents.length - assignedCount,
+                            `${((assignedCount / classStudents.length) * 100).toFixed(2)}%`
+                        ]);
+                        
+                        const ws = XLSX.utils.aoa_to_sheet(data);
+                        // 工作表名称处理
+                        let sheetName = className;
+                        if (sheetName.length > 31) {
+                            sheetName = sheetName.substring(0, 31);
+                        }
+                        // 替换非法字符
+                        sheetName = sheetName.replace(/[\\/*?:[\]]/g, '');
+                        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+                        
+                        console.log(`已添加班级工作表: ${sheetName}, 学生数: ${classStudents.length}`);
+                    }
+                });
+                
+                // 添加总汇总工作表
+                summaryData.push(['', '', '', '', '']);
+                summaryData.push(['总计', totalStudents, totalAssigned, totalStudents - totalAssigned, 
+                    `${totalStudents > 0 ? ((totalAssigned / totalStudents) * 100).toFixed(2) : '0.00'}%`]);
+                
+                const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
+                XLSX.utils.book_append_sheet(wb, summaryWs, '汇总统计');
+                
+                console.log('数据准备完成，开始生成Excel文件');
+                
+                // 导出文件
+                XLSX.writeFile(wb, fileName);
+                
+                console.log(`导出成功: ${fileName}`);
+                alert(`学生分配数据已成功导出为Excel文件:\n${fileName}`);
+            } catch (error) {
+                console.error('按班级导出失败:', error);
+                alert(`导出失败: ${error.message}\n请查看控制台获取详细信息`);
+            }
+        }
+
+        // 按班级导出XLSX - 添加详细日志和错误处理
+        function exportByClassXLSX() {
+            console.log('开始按班级导出分配数据');
+            
+            // 前置检查
+            if (students.length === 0) {
+                console.log('导出失败: 没有学生数据');
+                alert('没有学生数据可导出');
+                return;
+            }
+            
+            if (classes.size === 0) {
+                console.log('导出失败: 没有班级数据');
+                alert('没有班级数据可导出，请先为学生分配班级');
+                return;
+            }
+            
+            try {
+                const dateStr = getCurrentDateString();
+                const fileName = `按班级分配名单_${dateStr}.xlsx`;
+                
+                console.log(`正在准备导出文件: ${fileName}`);
+                
+                // 创建新的工作簿
+                const wb = XLSX.utils.book_new();
+                let totalAssigned = 0;
+                let totalStudents = 0;
+                
+                // 创建汇总数据
+                const summaryData = [["班级", "学生总数", "已分配", "未分配", "分配率"]];
+                
+                // 为每个班级创建一个工作表
+                classes.forEach((studentsSet, className) => {
+                    const classStudents = students.filter(student => student.class === className);
+                    totalStudents += classStudents.length;
+                    
+                    if (classStudents.length > 0) {
+                        const data = [[`${className} - 学生导师分配`, '', '']];
+                        data.push(["学生姓名", "指导老师", "状态"]);
+                        
+                        let assignedCount = 0;
+                        
+                        classStudents.forEach(student => {
+                            const teacher = assignments[student.name] || '待分配';
+                            const status = assignments[student.name] ? '已分配' : '未分配';
+                            
+                            if (status === '已分配') {
+                                assignedCount++;
+                                totalAssigned++;
+                            }
+                            
+                            data.push([student.name, teacher, status]);
+                        });
+                        
+                        // 添加班级统计
+                        data.push(['', '', '']);
+                        data.push(['班级总数', '', classStudents.length]);
+                        data.push(['已分配', '', assignedCount]);
+                        data.push(['未分配', '', classStudents.length - assignedCount]);
+                        data.push(['分配率', '', `${((assignedCount / classStudents.length) * 100).toFixed(2)}%`]);
+                        
+                        // 添加到汇总
+                        summaryData.push([
+                            className, 
+                            classStudents.length, 
+                            assignedCount, 
+                            classStudents.length - assignedCount,
+                            `${((assignedCount / classStudents.length) * 100).toFixed(2)}%`
+                        ]);
+                        
+                        const ws = XLSX.utils.aoa_to_sheet(data);
+                        // 工作表名称处理
+                        let sheetName = className;
+                        if (sheetName.length > 31) {
+                            sheetName = sheetName.substring(0, 31);
+                        }
+                        // 替换非法字符
+                        sheetName = sheetName.replace(/[\\/*?:[\]]/g, '');
+                        XLSX.utils.book_append_sheet(wb, ws, sheetName);
+                        
+                        console.log(`已添加班级工作表: ${sheetName}, 学生数: ${classStudents.length}`);
+                    }
+                });
+                
+                // 添加总汇总工作表
+                summaryData.push(['', '', '', '', '']);
+                summaryData.push(['总计', totalStudents, totalAssigned, totalStudents - totalAssigned, 
+                    `${totalStudents > 0 ? ((totalAssigned / totalStudents) * 100).toFixed(2) : '0.00'}%`]);
+                
+                const summaryWs = XLSX.utils.aoa_to_sheet(summaryData);
+                XLSX.utils.book_append_sheet(wb, summaryWs, '汇总统计');
+                
+                console.log('数据准备完成，开始生成Excel文件');
+                
+                // 导出文件
+                XLSX.writeFile(wb, fileName);
+                
+                console.log(`导出成功: ${fileName}`);
+                alert(`按班级分配数据已成功导出为Excel文件:\n${fileName}`);
+            } catch (error) {
+                console.error('按班级导出失败:', error);
+                alert(`导出失败: ${error.message}\n请查看控制台获取详细信息`);
+            }
+        }
+
+        // 生成分享链接
+        function generateShareLink() {
+            const data = {
+                teachers: teachers,
+                students: students,
+                classes: Array.from(classes.entries()),
+                classFiles: Array.from(classFiles.entries()),
+                quotas: quotas,
+                assignments: assignments
+            };
+            
+            // 将数据编码为Base64
+            const jsonStr = JSON.stringify(data);
+            const base64Data = btoa(unescape(encodeURIComponent(jsonStr)));
+            
+            // 生成分享链接
+            const shareLink = `${window.location.origin}${window.location.pathname}?data=${base64Data}`;
+            
+            // 显示链接
+            document.getElementById('share-link').value = shareLink;
+            document.getElementById('share-link-container').style.display = 'block';
+            
+            // 生成二维码
+            document.getElementById('qrcode').innerHTML = '';
+            new QRCode(document.getElementById('qrcode'), {
+                text: shareLink,
+                width: 150,
+                height: 150
+            });
+            
+            console.log('已生成分享链接和二维码');
+        }
+
+        // 从URL加载数据
+        function loadDataFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const dataParam = urlParams.get('data');
+            
+            if (dataParam) {
+                try {
+                    // 解码Base64数据
+                    const jsonStr = decodeURIComponent(escape(atob(dataParam)));
+                    const data = JSON.parse(jsonStr);
+                    
+                    teachers = data.teachers || [];
+                    students = data.students || [];
+                    classes = new Map(data.classes || []);
+                    classFiles = new Map(data.classFiles || []);
+                    quotas = data.quotas || {};
+                    assignments = data.assignments || {};
+                    
+                    updateCounts();
+                    renderTeachers();
+                    renderStudents();
+                    updateTeacherQuotas();
+                    updateTeacherQuotaStatus();
+                    updateQuotaSummary();
+                    updateClassFilters();
+                    updateStatusFilters();
+                    updateStudentListClassFilters();
+                    updateStudentMatrix();
+                    
+                    console.log('已从分享链接加载数据');
+                    alert('已从分享链接加载数据！');
+                } catch (error) {
+                    console.error('加载分享数据失败:', error);
+                    alert('加载分享数据失败，链接可能已损坏。');
+                }
+            }
+        }
+
+        // 保存数据到本地存储
+        function saveToLocalStorage() {
+            const data = {
+                teachers: teachers,
+                students: students,
+                classes: Array.from(classes.entries()),
+                classFiles: Array.from(classFiles.entries()),
+                quotas: quotas,
+                assignments: assignments
+            };
+            
+            localStorage.setItem('teacherAssignmentData', JSON.stringify(data));
+            console.log('数据已保存到本地存储');
+        }
+
+        // 从本地存储加载数据
+        function loadFromLocalStorage() {
+            const dataStr = localStorage.getItem('teacherAssignmentData');
+            if (dataStr) {
+                try {
+                    const data = JSON.parse(dataStr);
+                    
+                    teachers = data.teachers || [];
+                    students = data.students || [];
+                    classes = new Map(data.classes || []);
+                    classFiles = new Map(data.classFiles || []);
+                    quotas = data.quotas || {};
+                    assignments = data.assignments || {};
+                    
+                    updateCounts();
+                    renderTeachers();
+                    renderStudents();
+                    updateTeacherQuotas();
+                    updateTeacherQuotaStatus();
+                    updateQuotaSummary();
+                    updateClassFilters();
+                    updateStatusFilters();
+                    updateStudentListClassFilters();
+                    updateStudentMatrix();
+                    
+                    console.log('已从本地存储加载数据');
+                } catch (error) {
+                    console.error('加载本地存储数据失败:', error);
+                    alert('加载本地数据失败，数据可能已损坏。');
+                }
+            } else {
+                // 尝试从URL加载数据
+                loadDataFromURL();
+            }
+        }
+    </script>
+</body>
+</html>
